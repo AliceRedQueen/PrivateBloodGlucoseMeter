@@ -36,8 +36,8 @@ permission at all). It is also separate from the original manufacturer app's own
 
 ## Install (side-load)
 1. **Download the right APK** from the latest [release](../../releases):
-   - `PrivateBloodGlucoseMeter-0.1.0-api33.apk` — **Android 13 or newer** (most people).
-   - `PrivateBloodGlucoseMeter-0.1.0-api31.apk` — **Android 12** only.
+   - `PrivateBloodGlucoseMeter-0.2.0-api33.apk` — **Android 13 or newer** (most people).
+   - `PrivateBloodGlucoseMeter-0.2.0-api31.apk` — **Android 12** only.
 
    Same app, same source — pick the one for your Android version (Settings → About phone → Android
    version).
@@ -50,7 +50,7 @@ Requires Android 12+ and a phone with Bluetooth Low Energy (nearly all phones).
 ## Verify the download (recommended)
 Confirm the APK is the genuine signed build — the same signer is used on every future update:
 ```
-apksigner verify --print-certs PrivateBloodGlucoseMeter-0.1.0-api33.apk
+apksigner verify --print-certs PrivateBloodGlucoseMeter-0.2.0-api33.apk
 ```
 The certificate SHA-256 must equal:
 ```
