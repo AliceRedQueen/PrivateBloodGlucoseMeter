@@ -1,5 +1,6 @@
 package org.privatebloodglucosemeter.core;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -103,6 +104,28 @@ public final class CoreTest {
         eq("meal after extended flags and carbs", "[5, 3]",
             Arrays.toString(GlucoseProtocol.context(hex("83 05 00 00 01 0A B0 03"))));
         eq("no meal", "[5, 0]", Arrays.toString(GlucoseProtocol.context(hex("00 05 00"))));
+
+        eq("zone below low is red", "LOW", Zone.of(new BigDecimal("69"), 70, 180).toString());
+        eq("zone at low is in range", "IN_RANGE", Zone.of(new BigDecimal("70"), 70, 180).toString());
+        eq("zone mid is in range", "IN_RANGE", Zone.of(new BigDecimal("120"), 70, 180).toString());
+        eq("zone at high is in range", "IN_RANGE", Zone.of(new BigDecimal("180"), 70, 180).toString());
+        eq("zone above high is yellow", "HIGH", Zone.of(new BigDecimal("181"), 70, 180).toString());
+        eq("zone of no value is in range", "IN_RANGE", Zone.of(null, 70, 180).toString());
+
+        // Time-in-zone over a mix of readings (plus a control and an undated one that must not count).
+        Reading zLow = GlucoseProtocol.measurement(hex("02 01 00 " + t + "3C B0 11"));   // 60 mg/dL
+        Reading zIn = GlucoseProtocol.measurement(hex("02 02 00 " + t + "78 B0 11"));    // 120 mg/dL
+        Reading zIn2 = GlucoseProtocol.measurement(hex("02 03 00 " + t + "96 B0 11"));   // 150 mg/dL
+        Reading zHigh = GlucoseProtocol.measurement(hex("02 04 00 " + t + "0A B1 11"));  // 266 mg/dL
+        Reading zCtl = GlucoseProtocol.measurement(hex("02 05 00 " + t + "78 B0 1A"));   // control, ignored
+        Reading zUndated = GlucoseProtocol.measurement(hex("02 06 00 00 00 00 00 0A 00 00 78 B0 11")); // no date
+        ZoneStats zs = ZoneStats.of(Arrays.asList(zLow, zIn, zIn2, zHigh, zCtl, zUndated), 70, 180);
+        eq("zone stats total ignores control+undated", 4, zs.total());
+        eq("zone stats low", 1, zs.low);
+        eq("zone stats in range", 2, zs.inRange);
+        eq("zone stats high", 1, zs.high);
+        eq("zone stats percent in range", 50, zs.percent(Zone.IN_RANGE));
+        eq("zone stats empty percent", 0, new ZoneStats(0, 0, 0).percent(Zone.LOW));
 
         eq("request all", "[1, 1]", Arrays.toString(GlucoseProtocol.requestAll()));
         eq("request from 300", "[1, 3, 1, 44, 1]", Arrays.toString(GlucoseProtocol.requestFrom(300)));
