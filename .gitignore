@@ -1,0 +1,7 @@
+build/
+local-signing/
+*.apk
+*.csv
+README_v*.md
+img/BTC1.jpg
+img/BTC2.jpg
